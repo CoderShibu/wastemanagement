@@ -1,0 +1,27 @@
+# Core Dependencies
+streamlit>=1.30.0
+opencv-python>=4.8.0
+torch>=2.0.0
+torchvision>=0.15.0
+numpy>=1.24.0
+scipy>=1.10.0
+pillow>=10.0.0
+matplotlib>=3.7.0
+
+# Data Processing
+pandas>=2.0.0
+scikit-learn>=1.2.0
+scikit-plot>=0.3.7
+
+# Web Framework Dependencies
+altair>=5.0.0
+blinker>=1.6.0
+click>=8.0.0
+gitpython>=3.1.0
+jsonschema>=4.0.0
+protobuf>=4.21.0
+pyarrow>=14.0.0
+tenacity>=8.0.0
+toml>=0.10.0
+tornado>=6.0.0
+watchdog>=2.0.0

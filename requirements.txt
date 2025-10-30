@@ -7,11 +7,23 @@ numpy>=1.24.0
 scipy>=1.10.0
 pillow>=10.0.0
 matplotlib>=3.7.0
+pyyaml>=6.0.1
+tqdm>=4.65.0
 
-# Data Processing
+# YOLOv5 Dependencies
+ultralytics>=8.0.0
+tensorboard>=2.13.0
+thop>=0.1.1  # FLOPs calculation
+albumentations>=1.3.0  # Advanced augmentations
+wandb>=0.15.0  # Experiment tracking
+
+# ML & Data Processing
 pandas>=2.0.0
 scikit-learn>=1.2.0
 scikit-plot>=0.3.7
+seaborn>=0.12.0
+imbalanced-learn>=0.10.1  # For handling class imbalance
+optuna>=3.0.0  # For hyperparameter optimization
 
 # Web Framework Dependencies
 altair>=5.0.0

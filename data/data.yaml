@@ -1,0 +1,7 @@
+path: C:\Users\ASUS\Downloads\Waste-Recognition-using-Pics-main (1)\Waste-Recognition-using-Pics-main\data
+train: images/train
+val: images/val
+test: images/test
+nc: 1
+names:
+- waste

@@ -12,6 +12,9 @@ venv/
 *.pth
 *.ckpt
 sample_data/output/
+yolov5/
+*.yaml
+!data.yaml
 
 ## Caches and indexes
 .cache/
@@ -21,6 +24,8 @@ sample_data/output/
 ## IDEs
 .vscode/
 .idea/
+*.swp
+*.swo
 
 ## Node
 node_modules/
@@ -33,9 +38,19 @@ Thumbs.db
 
 ## Logs
 *.log
+runs/
+wandb/
 
-## Secrets
-.env
+## Other modules (temporarily disabled)
+drone_service/
+automated_bins/
+sensor_doors/
+
+## Dataset
+sample_data/images/*
+!sample_data/images/.gitkeep
+sample_data/output/*
+!sample_data/output/.gitkeep
 # Python
 __pycache__/
 *.py[cod]

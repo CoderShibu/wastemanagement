@@ -15,23 +15,50 @@ import os
 class SimpleWasteClassifier(nn.Module):
     def __init__(self, num_classes=2):
         super().__init__()
+        # Improved CNN with batch norm and more capacity
         self.features = nn.Sequential(
+            # Initial conv block
             nn.Conv2d(3, 32, 3, padding=1),
+            nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
+            
+            # Second block - more filters
             nn.Conv2d(32, 64, 3, padding=1),
+            nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
+            
+            # Third block - deeper features
             nn.Conv2d(64, 128, 3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.Conv2d(128, 128, 3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            
+            # Fourth block - even deeper
+            nn.Conv2d(128, 256, 3, padding=1),
+            nn.BatchNorm2d(256),
+            nn.ReLU(),
+            nn.Conv2d(256, 256, 3, padding=1),
+            nn.BatchNorm2d(256),
             nn.ReLU(),
             nn.MaxPool2d(2),
         )
+        
         self.classifier = nn.Sequential(
             nn.AdaptiveAvgPool2d((1, 1)),
             nn.Flatten(),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.BatchNorm1d(128),
+            nn.Dropout(0.5),
             nn.Linear(128, 64),
             nn.ReLU(),
-            nn.Dropout(0.5),
+            nn.BatchNorm1d(64),
+            nn.Dropout(0.3),
             nn.Linear(64, num_classes)
         )
     
@@ -53,18 +80,21 @@ def load_model():
     model.eval()
     return model
 
-def predict_waste(image, model):
-    """Predict waste in uploaded image"""
-    # Preprocess image
-    transform = transforms.Compose([
-        transforms.Resize((224, 224)),
-        transforms.ToTensor(),
-        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
-    ])
-    
+from utils.image_utils import process_image_maintain_aspect
+
+def predict_waste(image, model, confidence_threshold=0.65):
+    """Predict waste in uploaded image with confidence threshold"""
     # Convert to RGB if needed
     if image.mode != 'RGB':
         image = image.convert('RGB')
+        
+    # Preprocess image maintaining aspect ratio
+    image = process_image_maintain_aspect(image)
+    
+    transform = transforms.Compose([
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    ])
     
     input_tensor = transform(image).unsqueeze(0)
     
@@ -76,6 +106,12 @@ def predict_waste(image, model):
         confidence = probabilities[0][predicted_class].item()
     
     classes = ['No Waste', 'Waste Detected']
+    
+    # Apply confidence threshold for "Waste Detected"
+    if predicted_class == 1 and confidence < confidence_threshold:
+        predicted_class = 0  # Change to "No Waste" if not confident enough
+        confidence = 1 - confidence  # Update confidence accordingly
+    
     return classes[predicted_class], confidence, probabilities[0].numpy()
 
 def main():
@@ -99,6 +135,17 @@ def main():
         "Choose an image...", 
         type=['png', 'jpg', 'jpeg'],
         help="Upload a PNG, JPG, or JPEG image"
+    )
+    
+    # Sidebar with confidence threshold
+    st.sidebar.header("Settings")
+    confidence_threshold = st.sidebar.slider(
+        "Detection Confidence Threshold",
+        min_value=0.5,
+        max_value=0.95,
+        value=0.65,
+        step=0.05,
+        help="Adjust how confident the model needs to be to report waste detection"
     )
     
     # Main content
@@ -130,7 +177,7 @@ def main():
         if uploaded_file is not None:
             # Make prediction
             with st.spinner("Analyzing image..."):
-                prediction, confidence, probabilities = predict_waste(image, model)
+                prediction, confidence, probabilities = predict_waste(image, model, confidence_threshold)
             
             # Display results
             if prediction == "Waste Detected":

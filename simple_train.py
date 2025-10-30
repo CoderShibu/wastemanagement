@@ -54,24 +54,50 @@ class SimpleWasteDataset(Dataset):
 class SimpleWasteClassifier(nn.Module):
     def __init__(self, num_classes=2):
         super().__init__()
-        # Use a simple CNN
+        # Improved CNN with batch norm and more capacity
         self.features = nn.Sequential(
+            # Initial conv block
             nn.Conv2d(3, 32, 3, padding=1),
+            nn.BatchNorm2d(32),
             nn.ReLU(),
             nn.MaxPool2d(2),
+            
+            # Second block - more filters
             nn.Conv2d(32, 64, 3, padding=1),
+            nn.BatchNorm2d(64),
             nn.ReLU(),
             nn.MaxPool2d(2),
+            
+            # Third block - deeper features
             nn.Conv2d(64, 128, 3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.Conv2d(128, 128, 3, padding=1),
+            nn.BatchNorm2d(128),
+            nn.ReLU(),
+            nn.MaxPool2d(2),
+            
+            # Fourth block - even deeper
+            nn.Conv2d(128, 256, 3, padding=1),
+            nn.BatchNorm2d(256),
+            nn.ReLU(),
+            nn.Conv2d(256, 256, 3, padding=1),
+            nn.BatchNorm2d(256),
             nn.ReLU(),
             nn.MaxPool2d(2),
         )
+        
         self.classifier = nn.Sequential(
             nn.AdaptiveAvgPool2d((1, 1)),
             nn.Flatten(),
+            nn.Linear(256, 128),
+            nn.ReLU(),
+            nn.BatchNorm1d(128),
+            nn.Dropout(0.5),
             nn.Linear(128, 64),
             nn.ReLU(),
-            nn.Dropout(0.5),
+            nn.BatchNorm1d(64),
+            nn.Dropout(0.3),
             nn.Linear(64, num_classes)
         )
     
@@ -85,24 +111,34 @@ def train_model(epochs=3, batch_size=2, lr=0.001):
     device = torch.device('cpu')
     print(f"Training on: {device}")
     
-    # Data transforms
-    transform = transforms.Compose([
+    # Data transforms with augmentation
+    train_transform = transforms.Compose([
+        transforms.Resize((256, 256)),  # Slightly larger for random crop
+        transforms.RandomCrop(224),
+        transforms.RandomHorizontalFlip(),
+        transforms.RandomRotation(15),
+        transforms.ColorJitter(brightness=0.2, contrast=0.2),
+        transforms.ToTensor(),
+        transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
+    ])
+    
+    val_transform = transforms.Compose([
         transforms.Resize((224, 224)),
         transforms.ToTensor(),
         transforms.Normalize(mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225])
     ])
     
-    # Create datasets
+    # Create datasets with appropriate transforms
     train_dataset = SimpleWasteDataset(
         'sample_data/images', 
         'sample_data/binary_mixed_train.json', 
-        transform=transform
+        transform=train_transform
     )
     
     test_dataset = SimpleWasteDataset(
         'sample_data/images', 
         'sample_data/binary_mixed_test.json', 
-        transform=transform
+        transform=val_transform
     )
     
     # Create data loaders
